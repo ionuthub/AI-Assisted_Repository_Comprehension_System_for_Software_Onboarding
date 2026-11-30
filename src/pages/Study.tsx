@@ -375,7 +375,7 @@ export default function Study() {
   };
 
   return (
-    <main className="container mx-auto max-w-4xl px-4 py-10 pb-16 md:px-8 md:pb-20">
+    <div className="container mx-auto max-w-4xl px-4 py-10 pb-16 md:px-8 md:pb-20">
       <div className="mb-8">
         <p className="text-metadata uppercase tracking-wider text-muted-foreground">Research study</p>
         <h1 className="mt-2 text-view font-semibold text-foreground">Repository comprehension evaluation</h1>
@@ -630,6 +630,6 @@ export default function Study() {
           <Button onClick={resetSession}>Start next participant</Button>
         </section>
       )}
-    </main>
+    </div>
   );
 }
