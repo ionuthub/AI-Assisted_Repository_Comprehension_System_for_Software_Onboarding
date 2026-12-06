@@ -8,7 +8,7 @@
 - **Regex analysis:** structural analysis targets common JavaScript and TypeScript syntax and does not cover every language or syntax form.
 - **Desktop scope:** the evaluated interface is intended for desktop and laptop browsers.
 - **Accessibility:** automated accessibility checks are present, but full WCAG 2.2 AA conformance is not claimed.
-- **Rate limiting:** the server-side request limit depends on Upstash Redis being configured.
+- **Rate limiting:** production refuses requests with 503 if Upstash Redis is not configured. Preview deployments still skip the limiter if Redis is unset, so set the same Upstash variables there if a preview URL is publicly reachable. Protect the Gemini key with a budget cap in Google Cloud as well.
 - **Type safety:** `strictNullChecks` is disabled.
 - **Dependency advisories:** npm audit advisories still require separate security triage.
 

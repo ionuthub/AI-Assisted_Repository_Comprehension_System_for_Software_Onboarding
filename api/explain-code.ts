@@ -1,5 +1,15 @@
 import { Redis } from '@upstash/redis';
 import {
+  applyRateLimits,
+  clientIpFromHeaders,
+  corsOriginHeader,
+  getMaxRequestBodyChars,
+  hasUpstashConfig,
+  isOriginAllowed,
+  normalizeOrigin,
+  shouldFailClosedForRateLimit,
+} from '../src/lib/explainCodeSecurity';
+import {
   ADJUDICATION_GENERATION_CONFIG,
   AUDIT_GENERATION_CONFIG,
   DEFAULT_GEMINI_MODEL,
@@ -28,39 +38,13 @@ import {
 } from '../src/lib/answerVerification';
 import { MODEL_BUDGET } from '../src/constants/appConstants';
 
-const DEFAULT_ALLOWED_ORIGINS = [
-  'http://localhost:8080',
-  'http://localhost:5173',
-  'http://localhost:3000',
-  'https://repo-comprehension-system.vercel.app',
-];
-
 const getGeminiModel = (): string => process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
 
-const getAllowedOrigins = (): string[] =>
-  (process.env.ALLOWED_ORIGINS?.split(',') || DEFAULT_ALLOWED_ORIGINS)
-    .map((value) => value.trim())
-    .filter(Boolean);
-
-const normalizeOrigin = (origin?: string): string | undefined => {
-  if (!origin) return undefined;
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return undefined;
-  }
-};
-
-const isOriginAllowed = (normalizedOrigin?: string): boolean =>
-  Boolean(normalizedOrigin) && getAllowedOrigins().includes(normalizedOrigin as string);
-
 const getSecurityHeaders = (origin?: string) => {
-  const allowedOrigins = getAllowedOrigins();
-  const normalizedOrigin = normalizeOrigin(origin);
-  const isAllowed = isOriginAllowed(normalizedOrigin);
+  const allowOrigin = corsOriginHeader(origin);
 
   return {
-    'Access-Control-Allow-Origin': isAllowed && normalizedOrigin ? normalizedOrigin : allowedOrigins[0],
+    ...(allowOrigin ? { 'Access-Control-Allow-Origin': allowOrigin } : {}),
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Vary': 'Origin',
@@ -69,12 +53,13 @@ const getSecurityHeaders = (origin?: string) => {
   };
 };
 
-const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-  ? new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN,
-  })
-  : null;
+const getRedis = (): Redis | null => {
+  if (!hasUpstashConfig()) return null;
+  return new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL as string,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN as string,
+  });
+};
 
 interface Message {
   role: 'user' | 'model';
@@ -431,22 +416,35 @@ export default async function handler(req: Request): Promise<Response> {
     });
   }
 
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anonymous';
+  if (shouldFailClosedForRateLimit()) {
+    return new Response(JSON.stringify({ error: 'Rate limiting is unavailable' }), {
+      status: 503,
+      headers: { ...securityHeaders, 'Retry-After': '30', 'Content-Type': 'application/json' },
+    });
+  }
+
+  const redis = getRedis();
   if (redis) {
-    const rateLimitKey = `ratelimit:${ip}`;
-    const count = await redis.incr(rateLimitKey);
-    if (count === 1) await redis.expire(rateLimitKey, 60);
-    if (count > 15) {
-      return new Response(JSON.stringify({ error: 'Too many requests' }), {
+    const ip = clientIpFromHeaders(req.headers);
+    const decision = await applyRateLimits(redis, ip);
+    if (!decision.allowed) {
+      const message =
+        decision.reason === 'daily-global' ? 'Daily request budget exceeded' : 'Too many requests';
+      return new Response(JSON.stringify({ error: message }), {
         status: 429,
-        headers: securityHeaders,
+        headers: {
+          ...securityHeaders,
+          'Retry-After': String(decision.retryAfterSeconds),
+          'Content-Type': 'application/json',
+        },
       });
     }
   }
 
   try {
     const rawBody = await req.text();
-    if (rawBody.length > MODEL_BUDGET.MAX_REQUEST_BODY_CHARS) {
+    const maxBodyChars = getMaxRequestBodyChars(process.env, MODEL_BUDGET.MAX_REQUEST_BODY_CHARS);
+    if (rawBody.length > maxBodyChars) {
       return new Response(JSON.stringify({ error: 'Request exceeds the Q&A size budget' }), {
         status: 413,
         headers: securityHeaders,

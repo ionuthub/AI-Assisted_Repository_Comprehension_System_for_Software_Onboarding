@@ -68,7 +68,7 @@ npm run build
 
 ## Security
 
-The Gemini API key stays server-side. The API checks allowed origins, request size and context size. Rate limiting works only when Upstash Redis is configured.
+The Gemini API key stays server-side. The API checks allowed origins, request size and context size. In production, Upstash Redis is required: if it is missing, `/api/explain-code` returns 503. Localhost origins are ignored when `VERCEL_ENV=production`.
 
 ## AI use
 
