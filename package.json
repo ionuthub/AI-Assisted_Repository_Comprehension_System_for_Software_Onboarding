@@ -32,7 +32,7 @@
     "next-themes": "^0.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.1",
+    "react-router-dom": "^6.30.6",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
@@ -62,8 +62,8 @@
     "terser": "^5.44.0",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
-    "vite": "^5.4.19",
-    "vitest": "^4.0.16"
+    "vite": "^5.4.21",
+    "vitest": "^4.1.12"
   },
   "description": "Artefact for the dissertation: Design and Evaluation of an AI-Assisted Repository Comprehension System for Software Onboarding and Maintenance"
 }
