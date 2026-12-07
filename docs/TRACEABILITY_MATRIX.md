@@ -28,7 +28,7 @@ This table uses the same FR1–FR12 and NFR1–NFR12 identifiers as `REQUIREMENT
 | NFR3 | `semanticSearch.ts` | `score_questions.mjs`, repeatability tooling |
 | NFR4 | `recordMetric` in the project store and `Index.tsx` | Source inspection of repository-analysis and Q&A timing; no latency pass threshold |
 | NFR5 | `api/explain-code.ts` | Source inspection and automated tests |
-| NFR6 | `api/explain-code.ts`, `promptBuilder.ts` | `promptBuilder.test.ts` |
+| NFR6 | `api/explain-code.ts`, `src/lib/explainCodeSecurity.ts`, `promptBuilder.ts` | `explainCodeSecurity.test.ts`, `api/explain-code.test.ts`, `promptBuilder.test.ts` |
 | NFR7 | Path validation and React escaping | `github.test.ts` |
 | NFR8 | `ErrorBoundary.tsx`, `Index.tsx`, generation error state | `generationProtocol.test.ts`, `WorkspaceQAView.test.tsx`; full crash recovery is not established by a not-found route test |
 | NFR9 | ARIA and keyboard support | component and e2e tests |

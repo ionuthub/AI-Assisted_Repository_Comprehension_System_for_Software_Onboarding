@@ -44,7 +44,7 @@ The analyser uses regular expressions over common JavaScript and TypeScript synt
 
 The client request is built in `src/pages/Index.tsx`; the server function is `api/explain-code.ts`.
 
-Only the question and selected evidence excerpts are sent to Gemini. The server checks origin, request size, context size and timeout limits, keeps the API key server-side and applies rate limiting when Upstash Redis is configured.
+Only the question and selected evidence excerpts are sent to Gemini. The server checks origin, request size, context size and timeout limits, keeps the API key server-side and applies a per-IP limit plus a daily global cap through Upstash Redis. In production the endpoint fails closed (503) if Redis is not configured, and localhost origins are ignored.
 
 The generation prompt requires repository-specific claims to be grounded in the supplied evidence and instructs the model to acknowledge insufficient evidence rather than invent repository behaviour.
 

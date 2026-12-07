@@ -28,7 +28,7 @@ These identifiers match Tables 1 and 2 of the dissertation. They cover the compr
 | NFR3 | Return stable retrieval results for the same query and index | `semanticSearch.ts`, retrieval tests |
 | NFR4 | Instrument repository analysis and Q&A timing; no universal latency threshold | `recordMetric` in the project store and `Index.tsx` |
 | NFR5 | Keep the model API key server-side | `api/explain-code.ts` |
-| NFR6 | Apply origin, body, message, token and duration limits; rate limiting requires configured Redis | `api/explain-code.ts`, `promptBuilder.ts` |
+| NFR6 | Apply origin, body, message, token and duration limits; in production, rate limiting is mandatory (fail closed without Redis) and localhost origins are ignored | `api/explain-code.ts`, `src/lib/explainCodeSecurity.ts`, `promptBuilder.ts` |
 | NFR7 | Safely handle untrusted content and exports | React escaping, path validation and JSON serialisation |
 | NFR8 | Contain runtime failures and show answer-generation errors without discarding the workspace | `ErrorBoundary.tsx`, generation error handling |
 | NFR9 | Provide labelled controls, keyboard support and semantic/ARIA state | component and end-to-end tests; no formal WCAG conformance claim |
