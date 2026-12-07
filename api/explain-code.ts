@@ -427,7 +427,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (redis) {
     const ip = clientIpFromHeaders(req.headers);
     const decision = await applyRateLimits(redis, ip);
-    if (!decision.allowed) {
+    if (decision.allowed === false) {
       const message =
         decision.reason === 'daily-global' ? 'Daily request budget exceeded' : 'Too many requests';
       return new Response(JSON.stringify({ error: message }), {

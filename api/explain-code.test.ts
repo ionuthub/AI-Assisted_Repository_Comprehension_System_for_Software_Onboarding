@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const redisState = {
   incr: vi.fn(async (_key: string) => 1),
-  expire: vi.fn(async () => 1),
+  expire: vi.fn(async (_key: string, _seconds: number) => 1),
 };
 
 vi.mock('@upstash/redis', () => ({
