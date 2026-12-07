@@ -4,9 +4,10 @@ interface SEOProps {
     title: string;
     description?: string;
     keywords?: string;
+    noIndex?: boolean;
 }
 
-const SEO = ({ title, description, keywords }: SEOProps) => {
+const SEO = ({ title, description, keywords, noIndex }: SEOProps) => {
     useEffect(() => {
         document.title = `${title} | Repository Comprehension System`;
 
@@ -33,7 +34,14 @@ const SEO = ({ title, description, keywords }: SEOProps) => {
                 document.head.appendChild(meta);
             }
         }
-    }, [title, description, keywords]);
+
+        const robots = document.querySelector('meta[name="robots"]') || document.createElement("meta");
+        robots.setAttribute("name", "robots");
+        robots.setAttribute("content", noIndex ? "noindex, nofollow" : "index, follow");
+        if (!robots.parentNode) {
+            document.head.appendChild(robots);
+        }
+    }, [title, description, keywords, noIndex]);
 
     return null;
 };
