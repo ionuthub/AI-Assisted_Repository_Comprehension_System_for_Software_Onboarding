@@ -308,7 +308,7 @@ const Index = () => {
         description="Understand unfamiliar codebases using a repository overview, code search, and answers grounded in repository evidence."
       />
       <div className="flex flex-col relative overflow-x-hidden min-h-[82vh]">
-        <main className="flex-1 container mx-auto px-4 py-8 md:px-8 flex flex-col">
+        <div className="flex-1 container mx-auto px-4 py-8 md:px-8 flex flex-col">
           {!project ? (
             (isLoading || isFileLoading) ? (
               <div className="max-w-2xl w-full mx-auto py-12 animate-fade-in space-y-6">
@@ -640,7 +640,7 @@ const Index = () => {
               </div>
             </div>
           )}
-        </main>
+        </div>
       </div>
     </ErrorBoundary>
   );
